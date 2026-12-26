@@ -1,0 +1,36 @@
+{
+  "rewrites": [
+    {
+      "source": "/t/:id",
+      "destination": "/api/track?id=:id"
+    },
+    {
+      "source": "/t/:id/",
+      "destination": "/api/track?id=:id"
+    }
+  ],
+  "functions": {
+    "api/track.js": {
+      "maxDuration": 10
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ]
+}
