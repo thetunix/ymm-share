@@ -18,6 +18,7 @@ export default async function handler(req,res) {
   try{metadata=await resolveTrack(input)}catch{}
   const unknownCustom=input.id.startsWith("u")&&!metadata;
   const status=unknownCustom?404:200;
-  res.setHeader("Cache-Control",metadata?"public, max-age=120, s-maxage=600, stale-while-revalidate=1200":"public,max-age=60,s-maxage=60");
+  const reliable=metadata&&(input.id.startsWith("u")||metadata.source==="hint"||(metadata.source==="official"&&metadata.title&&metadata.artist&&metadata.cover));
+  res.setHeader("Cache-Control",reliable?"public,max-age=120,s-maxage=600,stale-while-revalidate=1200":"public,max-age=0,s-maxage=10");
   res.status(status).send(renderPage(input,metadata));
 }
