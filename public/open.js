@@ -1,1 +1,1 @@
-(()=>{const a=document.getElementById("open-app");if(!a||!/^ymm:\/\/track\/(?:[1-9][0-9]{0,19}|u[0-9]{1,20})(?:\?album=[1-9][0-9]{0,19})?$/.test(a.getAttribute("href")||""))return;if(document.visibilityState==="visible"){try{window.location.assign(a.href)}catch{}}})();
+(()=>{const a=document.getElementById("open-app");if(!a||!/^ymm:\/\/track\/(?:[1-9][0-9]{0,19}|u[1-9][0-9]{0,19})(?:\?album=[1-9][0-9]{0,19})?$/.test(a.getAttribute("href")||""))return;if(document.visibilityState==="visible"){try{window.location.assign(a.href)}catch{}}})();
