@@ -5,6 +5,14 @@
       "destination": "/api/track?probe=1"
     },
     {
+      "source": "/t/:id/:card",
+      "destination": "/api/track?id=:id&card=:card"
+    },
+    {
+      "source": "/t/:id/:card/",
+      "destination": "/api/track?id=:id&card=:card"
+    },
+    {
       "source": "/t/:id",
       "destination": "/api/track?id=:id"
     },
@@ -15,6 +23,9 @@
   ],
   "functions": {
     "api/track.js": {
+      "maxDuration": 10
+    },
+    "api/register.js": {
       "maxDuration": 10
     }
   },
