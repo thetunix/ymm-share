@@ -1,5 +1,6 @@
 import {registerCard,validateCard,makeLimiter} from "../lib/card.js";
 import {blobStore} from "../lib/blob-store.js";
+import {MAX_REQUEST_BYTES} from "../lib/cover-image.js";
 const limit=makeLimiter();
 export function makeHandler({store=blobStore,limiter=limit,register=registerCard}={}){
   return async function handler(req,res){
@@ -8,16 +9,16 @@ export function makeHandler({store=blobStore,limiter=limit,register=registerCard
     const send=(status,body)=>res.status(status).send(JSON.stringify(body));
     if(req.method!=="POST"){send(405,{error:"method"});return}
     if(!/^application\/json(?:\s*;|$)/i.test(req.headers["content-type"]||"")){send(415,{error:"type"});return}
-    const length=Number(req.headers["content-length"]||0);if(!Number.isFinite(length)||length>2048){send(413,{error:"size"});return}
+    const length=Number(req.headers["content-length"]||0);if(!Number.isFinite(length)||length>MAX_REQUEST_BYTES){send(413,{error:"size"});return}
     // Vercel overwrites x-vercel-forwarded-for; never rely on user x-forwarded-for.
     // No persistent IP records, account identifiers, auth tokens or cookies.
     const ip=String(req.headers["x-vercel-forwarded-for"]||"unknown").split(",")[0].trim();
     if(!limiter(ip)){res.setHeader("Retry-After","60");send(429,{error:"rate_limit"});return}
     let body;
-    try{body=typeof req.body==="string"?JSON.parse(req.body):req.body;if(Buffer.byteLength(JSON.stringify(body||null))>2048){send(413,{error:"size"});return}}catch{send(400,{error:"json"});return}
+    try{body=typeof req.body==="string"?JSON.parse(req.body):req.body;if(Buffer.byteLength(JSON.stringify(body||null))>MAX_REQUEST_BYTES){send(413,{error:"size"});return}}catch{send(400,{error:"json"});return}
     const card=validateCard(body);if(!card){send(400,{error:"invalid_card"});return}
     try{send(200,await register(card,store));}
-    catch(e){const status=e?.status===429?429:503;if(status===429)res.setHeader("Retry-After","3600");send(status,{error:status===429?"card_quota":"storage_unavailable"})}
+    catch(e){const status=[400,413,422,429].includes(e?.status)?e.status:503;if(status===429)res.setHeader("Retry-After","3600");send(status,{error:status===429?"card_quota":status===422?"metadata_unavailable":status===413?"size":status===400?"invalid_card":"storage_unavailable"})}
   }
 }
 export default makeHandler();

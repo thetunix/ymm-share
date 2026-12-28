@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/image/:id/:card.jpg",
+      "destination": "/api/image?id=:id&card=:card"
+    },
+    {
       "source": "/api/lookup",
       "destination": "/api/track?probe=1"
     },
@@ -26,6 +30,9 @@
       "maxDuration": 10
     },
     "api/register.js": {
+      "maxDuration": 10
+    },
+    "api/image.js": {
       "maxDuration": 10
     }
   },
